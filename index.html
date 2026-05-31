@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Grammaire A1">
+<meta name="theme-color" content="#0e1117">
+<title>Grammaire A1 — FR & Darija</title>
+<style>
+  :root{
+    --bg:#0e1117; --card:#161b25; --cardBorder:#252d3d;
+    --gold:#d4a847; --goldLight:#f0cc7a; --teal:#3eb8a0;
+    --rose:#e05c7a; --sky:#5ba4cf; --lavender:#9b7fe8;
+    --text:#e8eaf0; --muted:#7a8499; --french:#4a90d9; --darija:#d4a847;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; padding:0; }
+  body{ background:var(--bg); color:var(--text); font-family:'Georgia', serif;
+        min-height:100vh; -webkit-font-smoothing:antialiased; }
+  button{ font-family:inherit; }
+  .sans{ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+  ::-webkit-scrollbar{ display:none; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+"use strict";
+
+/* ---------------- Palette ---------------- */
+const C = {
+  bg:"#0e1117",card:"#161b25",cardBorder:"#252d3d",
+  gold:"#d4a847",goldLight:"#f0cc7a",teal:"#3eb8a0",
+  rose:"#e05c7a",sky:"#5ba4cf",lavender:"#9b7fe8",
+  text:"#e8eaf0",muted:"#7a8499",french:"#4a90d9",darija:"#d4a847",
+};
+
+/* ---------------- Data (19 topics) ---------------- */
+const TOPICS = [
+  { id:"etre-pos-neg",title:"Être (positif / négatif)",icon:"👁️",cat:"Verbes essentiels",catColor:C.teal,
+    french:{
+      rule:"Le verbe 'être' se conjugue de façon irrégulière. Au négatif, on encadre le verbe avec ne...pas (ou n'...pas devant voyelle).",
+      table:{headers:["Pronom","Positif","Négatif"],rows:[
+        ["Je","je suis","je ne suis pas"],
+        ["Tu","tu es","tu n'es pas"],
+        ["Il/Elle","il/elle est","il/elle n'est pas"],
+        ["Nous","nous sommes","nous ne sommes pas"],
+        ["Vous","vous êtes","vous n'êtes pas"],
+        ["Ils/Elles","ils/elles sont","ils/elles ne sont pas"],
+      ]},
+      tip:"En français parlé, 'ne' disparaît souvent : 'Je suis pas là' au lieu de 'Je ne suis pas là'.",
+    },
+    darija:{
+      rule:"Au présent, 'être' n'existe PAS en Darija — on juxtapose le sujet et l'attribut. Au négatif : ماشي devant l'attribut.",
+      table:{headers:["Pronom","Positif","Négatif"],rows:[
+        ["أنا (ana)","أنا عيان (fatigué)","أنا ماشي عيان"],
+        ["نتا (nta)","نتا فرحان (content)","نتا ماشي فرحان"],
+        ["هو (houwa)","هو هنا (ici)","هو ماشي هنا"],
+        ["حنا (hna)","حنا مسرعين","حنا ماشي مسرعين"],
+      ]},
+      tip:"ماشي (machi) = ce n'est pas / non. C'est le mot universel de la négation avec 'être'.",
+      examples:[
+        {fr:"Je suis algérien.",d:"أنا جزايري",r:"ana djazayri"},
+        {fr:"Elle n'est pas là.",d:"هي ماشي هنا",r:"hiya machi hna"},
+        {fr:"Nous sommes fatigués.",d:"حنا عيانين",r:"hna 'ayaynin"},
+      ],
+    },
+  },
+  { id:"have-got",title:"Avoir (avoir got)",icon:"🤲",cat:"Verbes essentiels",catColor:C.teal,
+    french:{
+      rule:"Le verbe 'avoir' exprime la possession. Au négatif : ne...pas autour de 'avons/avez/ont...'",
+      table:{headers:["Pronom","Positif","Négatif"],rows:[
+        ["Je","j'ai","je n'ai pas"],
+        ["Tu","tu as","tu n'as pas"],
+        ["Il/Elle","il/elle a","il/elle n'a pas"],
+        ["Nous","nous avons","nous n'avons pas"],
+        ["Vous","vous avez","vous n'avez pas"],
+        ["Ils/Elles","ils/elles ont","ils/elles n'ont pas"],
+      ]},
+      tip:"J'ai + article + nom : J'ai un chien. J'ai des amis.",
+    },
+    darija:{
+      rule:"Pas de verbe 'avoir' en Darija ! On utilise عند (= chez / auprès de) + pronom suffixe. Négation : ما...ش autour de عند.",
+      table:{headers:["Pronom","Darija","Prononciation"],rows:[
+        ["Je","عندي","'endi"],
+        ["Tu","عندك","'endek"],
+        ["Il","عندو","'endou"],
+        ["Elle","عندها","'endha"],
+        ["Nous","عندنا","'endna"],
+        ["Vous","عندكم","'endkum"],
+        ["Ils/Elles","عندهم","'endhum"],
+      ]},
+      tip:"Négation : ما عنديش = Je n'ai pas. Le sandwich ما...ش s'applique à عند.",
+      examples:[
+        {fr:"J'ai une voiture.",d:"عندي طوموبيل",r:"'endi tomobil"},
+        {fr:"Tu as le temps ?",d:"عندك الوقت؟",r:"'endek lwaqt?"},
+        {fr:"Je n'ai pas d'argent.",d:"ما عنديش فلوس",r:"ma 'endish flous"},
+      ],
+    },
+  },
+  { id:"lets",title:"Let's — On y va !",icon:"🚀",cat:"Expressions",catColor:C.lavender,
+    french:{
+      rule:"'Let's' = 'Allons' ou 'On va...' en français. C'est l'impératif à la 1ère personne du pluriel — invitation à faire quelque chose ensemble.",
+      table:{headers:["Anglais (réf.)","Français","Exemple"],rows:[
+        ["Let's go!","Allons-y ! / On y va !","Allons-y, on est en retard."],
+        ["Let's eat!","Mangeons ! / On mange !","On mange maintenant ?"],
+        ["Let's speak Arabic!","Parlons arabe !","Parlons arabe ensemble."],
+        ["Let's not wait.","Ne attendons pas.","Ne perdons pas de temps."],
+      ]},
+      tip:"En français parlé : 'On + verbe au présent' remplace souvent l'impératif nous.",
+    },
+    darija:{
+      rule:"يلاه (yallah) est l'équivalent universel de 'Let's go / Allez'. On peut aussi utiliser أرواح (arwah = allons) ou le préfixe يلاه + verbe.",
+      table:{headers:["Expression","Darija","Sens"],rows:[
+        ["On y va !","يلاه !","yallah!"],
+        ["Allons manger !","يلاه ناكلو !","yallah naklo!"],
+        ["On parle !","يلاه نهدرو !","yallah nhdrou!"],
+        ["Allons-nous en !","أرواح !","arwah!"],
+      ]},
+      tip:"يلاه vient de l'arabe 'يا الله' (ya Allah = ô Dieu). C'est le mot le plus utilisé pour encourager ou lancer une action.",
+      examples:[
+        {fr:"Allons manger !",d:"يلاه ناكلو !",r:"yallah naklo!"},
+        {fr:"On y va ensemble.",d:"يلاه نمشيو سوا",r:"yallah nmshiw swa"},
+        {fr:"Allez, dépêchons-nous !",d:"يلاه، نسرعو !",r:"yallah, nsra'ou!"},
+      ],
+    },
+  },
+  { id:"possessive-adj",title:"Adjectifs possessifs",icon:"🏷️",cat:"Adjectifs & Pronoms",catColor:C.rose,
+    french:{
+      rule:"Les adjectifs possessifs s'accordent avec le NOM possédé (pas le possesseur) en genre et en nombre.",
+      table:{headers:["Possesseur","Masc. sing.","Fém. sing.","Pluriel"],rows:[
+        ["Je","mon","ma (mon*)","mes"],
+        ["Tu","ton","ta (ton*)","tes"],
+        ["Il/Elle","son","sa (son*)","ses"],
+        ["Nous","notre","notre","nos"],
+        ["Vous","votre","votre","vos"],
+        ["Ils/Elles","leur","leur","leurs"],
+      ]},
+      tip:"* Mon/ton/son devant voyelle : mon amie (pas 'ma amie'). L'accord est avec le nom, pas le genre du possesseur.",
+    },
+    darija:{
+      rule:"En Darija, les possessifs sont des suffixes (terminaisons) ajoutés directement au nom. Pas d'accord en genre — beaucoup plus simple !",
+      table:{headers:["Possesseur","Suffixe","Exemple (livre = كتاب)"],rows:[
+        ["Je (mon/ma)","-ي / -يا","كتابي (mon livre)"],
+        ["Tu (ton/ta)","-ك","كتابك (ton livre)"],
+        ["Il (son)","-و","كتابو (son livre)"],
+        ["Elle (son)","-ها","كتابها (son livre)"],
+        ["Nous (notre)","-نا","كتابنا (notre livre)"],
+        ["Vous (votre)","-كم","كتابكم (votre livre)"],
+        ["Ils (leur)","-هم","كتابهم (leur livre)"],
+      ]},
+      tip:"Le suffixe se colle directement au mot : دار (maison) → داري (ma maison) → دارك (ta maison).",
+      examples:[
+        {fr:"Ma maison est grande.",d:"داري كبيرة",r:"dari kbira"},
+        {fr:"Ton frère est là.",d:"خوك هنا",r:"khuk hna"},
+        {fr:"Notre famille est grande.",d:"عيلتنا كبيرة",r:"'aylitna kbira"},
+      ],
+    },
+  },
+  { id:"plural-imperatives",title:"Pluriel des noms & Impératif",icon:"📢",cat:"Structure de base",catColor:C.sky,
+    french:{
+      rule:"Pluriel : généralement +s. Exceptions : -eau → -eaux, -al → -aux. Impératif : forme du présent sans pronom (tu/nous/vous).",
+      table:{headers:["Règle","Singulier","Pluriel"],rows:[
+        ["Général (+s)","livre","livres"],
+        ["-eau → -eaux","gâteau","gâteaux"],
+        ["-al → -aux","animal","animaux"],
+        ["-s/-x/-z déjà","voix","voix (inchangé)"],
+        ["Impératif tu","tu parles →","Parle !"],
+        ["Impératif nous","nous parlons →","Parlons !"],
+        ["Impératif vous","vous parlez →","Parlez !"],
+      ]},
+      tip:"L'impératif négatif : Ne parle pas ! / Ne mangez pas ! — encadrer le verbe avec ne...pas.",
+    },
+    darija:{
+      rule:"Le pluriel en Darija est souvent irrégulier (pluriel brisé). L'impératif : forme simple du verbe sans préfixe (souvent le radical seul).",
+      table:{headers:["Singulier","Pluriel","Notes"],rows:[
+        ["كتاب (livre)","كتب (kutub)","pluriel brisé"],
+        ["دار (maison)","دور (diyar)","pluriel brisé"],
+        ["ولد (garçon)","ولاد (wlad)","pluriel brisé"],
+        ["Parle ! (m)","هدر !","radical seul"],
+        ["Mange ! (m)","كل !","radical seul"],
+        ["Écoute ! (m)","اسمع !","avec ا initial"],
+        ["Venez ! (pl)","جيو !","pluriel impératif +و"],
+      ]},
+      tip:"Le pluriel brisé : les consonnes restent, les voyelles changent. C'est à mémoriser cas par cas, comme en anglais (child→children).",
+      examples:[
+        {fr:"Mange !",d:"كل !",r:"kol!"},
+        {fr:"Parlez !",d:"هدرو !",r:"hdrou!"},
+        {fr:"N'écoute pas !",d:"ما تسمعش !",r:"ma tsma'sh!"},
+      ],
+    },
+  },
+  { id:"possessive-s",title:"Le possessif (de / 's)",icon:"🔗",cat:"Structure de base",catColor:C.sky,
+    french:{
+      rule:"En français, on utilise 'de' (ou 'd'') pour exprimer l'appartenance. Pas d'apostrophe -s comme en anglais.",
+      table:{headers:["Construction","Exemple","Sens"],rows:[
+        ["nom + de + nom","le livre de Marie","Marie's book"],
+        ["nom + de l' + nom","la voiture de l'homme","the man's car"],
+        ["nom + du + nom","la maison du père","the father's house"],
+        ["nom + des + nom","le jouet des enfants","the children's toy"],
+      ]},
+      tip:"de + le = du / de + les = des. L'ordre est INVERSÉ par rapport à l'anglais : 'livre de Marie' (livre EN PREMIER).",
+    },
+    darija:{
+      rule:"En Darija, l'appartenance se marque par simple juxtaposition (collage) des deux noms. Aucun mot intermédiaire nécessaire.",
+      table:{headers:["Français","Darija","Prononciation"],rows:[
+        ["Le livre de Marie","كتاب مريم","ktab Maryam"],
+        ["La voiture du père","طوموبيل البا","tomobil el-ba"],
+        ["La maison de l'ami","دار الصاحب","dar es-saheb"],
+        ["Le fils de Mohamed","ولد محمد","weld Mohamed"],
+      ]},
+      tip:"En Darija, le possédé vient EN PREMIER : 'livre Marie' (même ordre qu'en arabe classique). Pas de mot 'de' !",
+      examples:[
+        {fr:"La voiture de mon père.",d:"طوموبيل بابا",r:"tomobil baba"},
+        {fr:"La maison de l'ami.",d:"دار الصاحب",r:"dar es-saheb"},
+        {fr:"Le nom de ta sœur.",d:"اسم خاك",r:"esm khak"},
+      ],
+    },
+  },
+  { id:"future-simple",title:"Futur simple",icon:"🔮",cat:"Les temps",catColor:C.gold,
+    french:{
+      rule:"Futur simple = infinitif + terminaisons (-ai, -as, -a, -ons, -ez, -ont). Futur proche = aller + infinitif (plus courant à l'oral).",
+      table:{headers:["Pronom","Futur simple","Futur proche"],rows:[
+        ["Je","je parlerai","je vais parler"],
+        ["Tu","tu parleras","tu vas parler"],
+        ["Il/Elle","il/elle parlera","il/elle va parler"],
+        ["Nous","nous parlerons","nous allons parler"],
+        ["Vous","vous parlerez","vous allez parler"],
+        ["Ils/Elles","ils/elles parleront","ils/elles vont parler"],
+      ]},
+      tip:"À l'oral, le futur proche (aller + inf.) est beaucoup plus courant que le futur simple. 'Je vais manger' plutôt que 'Je mangerai'.",
+    },
+    darija:{
+      rule:"Futur = راح (rāḥ) + verbe au présent. Une seule règle, aucune exception, aucune conjugaison supplémentaire.",
+      table:{headers:["Pronom","Structure","Exemple"],rows:[
+        ["أنا (je)","راح + verbe (ن-)","راح نهدر (je vais parler)"],
+        ["نتا (tu)","راح + verbe (ت-)","راح تهدر (tu vas parler)"],
+        ["هو (il)","راح + verbe (ي-)","راح يهدر (il va parler)"],
+        ["حنا (nous)","راح + verbe (ن-و)","راح نهدرو (nous allons parler)"],
+        ["نتوما (vous)","راح + verbe (ت-و)","راح تهدرو (vous allez parler)"],
+        ["هما (ils)","راح + verbe (ي-و)","راح يهدرو (ils vont parler)"],
+      ]},
+      tip:"Maîtrise le présent → tu maîtrises le futur automatiquement ! Juste راح devant le verbe au présent.",
+      examples:[
+        {fr:"Je vais manger demain.",d:"راح ناكل غدوة",r:"rāḥ nakol ghedwa"},
+        {fr:"Il va venir ce soir.",d:"راح يجي الليلة",r:"rāḥ yji el-lila"},
+        {fr:"Nous allons partir.",d:"راح نمشيو",r:"rāḥ nmshiw"},
+      ],
+    },
+  },
+  { id:"prep-time",title:"Prépositions de temps",icon:"⏰",cat:"Prépositions",catColor:C.lavender,
+    french:{
+      rule:"Les prépositions de temps indiquent QUAND quelque chose se passe. Elles précèdent toujours un nom ou un groupe nominal.",
+      table:{headers:["Préposition","Usage","Exemple"],rows:[
+        ["à","heure précise","à 8 heures, à midi"],
+        ["en","mois / saison / année","en janvier, en été, en 2024"],
+        ["dans","délai futur","dans 5 minutes, dans une heure"],
+        ["depuis","début jusqu'à maintenant","depuis lundi, depuis 3 ans"],
+        ["pendant","durée d'une action","pendant 2 heures"],
+        ["il y a","action passée","il y a 5 minutes, il y a longtemps"],
+        ["jusqu'à","limite de fin","jusqu'à demain, jusqu'à 18h"],
+      ]},
+      tip:"En/dans : 'Je pars en 5 minutes' ✗ → 'Je pars dans 5 minutes' ✓. 'Dans' = délai futur à compter de maintenant.",
+    },
+    darija:{
+      rule:"Les prépositions de temps en Darija sont plus simples — فـ (fi) couvre beaucoup de cas. Voici les principales.",
+      table:{headers:["Français","Darija","Prononciation"],rows:[
+        ["aujourd'hui","اليوم","lyoum"],
+        ["demain","غدوة","ghedwa"],
+        ["hier","البارح","el barah"],
+        ["maintenant","دروك","drouk"],
+        ["ce soir","الليلة","el-lila"],
+        ["dans + temps","من بعد / بعد","men ba'd / ba'd"],
+        ["depuis","من","men"],
+        ["jusqu'à","حتى","hatta"],
+        ["à + heure","في","fi"],
+      ]},
+      tip:"فـ (fi) = dans / en / à. C'est la préposition polyvalente du temps et du lieu en Darija.",
+      examples:[
+        {fr:"Je pars dans 5 minutes.",d:"نمشي من بعد خمس دقايق",r:"nmshi men ba'd khmes dqayeq"},
+        {fr:"Depuis hier.",d:"من البارح",r:"men el barah"},
+        {fr:"Jusqu'à demain.",d:"حتى غدوة",r:"hatta ghedwa"},
+      ],
+    },
+  },
+  { id:"ordinal",title:"Nombres ordinaux",icon:"🥇",cat:"Nombres",catColor:C.gold,
+    french:{
+      rule:"Les ordinaux indiquent le rang. Formation : nombre + -ième (sauf 'premier/première'). Accord en genre avec le nom.",
+      table:{headers:["Nombre","Ordinal (m)","Ordinal (f)"],rows:[
+        ["1","premier","première"],
+        ["2","deuxième","deuxième"],
+        ["3","troisième","troisième"],
+        ["4","quatrième","quatrième"],
+        ["5","cinquième","cinquième"],
+        ["10","dixième","dixième"],
+        ["20","vingtième","vingtième"],
+      ]},
+      tip:"Abréviation : 1er, 1ère, 2ème, 3ème... En français soutenu : IIe, IIIe (chiffres romains).",
+    },
+    darija:{
+      rule:"Les ordinaux en Darija Algérien sont formés avec des préfixes ou des mots spécifiques. Ils restent invariables en genre dans la pratique courante.",
+      table:{headers:["Rang","Darija","Prononciation"],rows:[
+        ["1er / 1ère","لول / لولة","lwel / lwela"],
+        ["2ème","تاني / تانية","tani / tanya"],
+        ["3ème","تالت / تالتة","talt / talta"],
+        ["4ème","رابع / رابعة","rabe' / rabe'a"],
+        ["5ème","خامس / خامسة","khames / khamsa"],
+        ["6ème","سادس","sades"],
+        ["10ème","عاشر","'asher"],
+      ]},
+      tip:"Pour les jours : الأحد لول (le premier dimanche), الاثنين التاني (le deuxième lundi). Très utilisé pour les dates.",
+      examples:[
+        {fr:"Le premier étage.",d:"الطابق لول",r:"et-tabeq lwel"},
+        {fr:"La deuxième rue à gauche.",d:"الزنقة التانية على اليسار",r:"ez-zenqa et-tanya 'la el-yser"},
+        {fr:"C'est ma première fois.",d:"هاذي لولة مرة",r:"hadhi lwela marra"},
+      ],
+    },
+  },
+  { id:"there-is-are",title:"Il y a (there is/are)",icon:"📍",cat:"Structure de base",catColor:C.sky,
+    french:{
+      rule:"'Il y a' est invariable — il ne change pas selon que le nom est singulier ou pluriel. Négatif : 'Il n'y a pas de'.",
+      table:{headers:["Structure","Exemple","Sens"],rows:[
+        ["Il y a + sing.","Il y a un chat.","There is a cat."],
+        ["Il y a + plur.","Il y a des chats.","There are cats."],
+        ["Il n'y a pas de","Il n'y a pas de chat.","There is no cat."],
+        ["Il n'y a pas de","Il n'y a pas de chats.","There are no cats."],
+        ["Est-ce qu'il y a ?","Est-ce qu'il y a un café ?","Is there a café?"],
+        ["Y a-t-il ?","Y a-t-il une pharmacie ?","Is there a pharmacy?"],
+      ]},
+      tip:"'Il y a' est figé — ne jamais écrire 'il y ont' ou 'il y est'. C'est TOUJOURS 'il y a'.",
+    },
+    darija:{
+      rule:"كاين (kayen) = il y a (masc.) / كاينة (kayna) = il y a (fém.) / كاينين (kayenin) = il y a (pluriel). Négatif : ما كاينش.",
+      table:{headers:["Structure","Darija","Prononciation"],rows:[
+        ["Il y a (m)","كاين","kayen"],
+        ["Il y a (f)","كاينة","kayna"],
+        ["Il y a (pl)","كاينين","kayenin"],
+        ["Il n'y a pas","ما كاينش","ma kayensh"],
+        ["Il y a un café.","كاين كافي","kayen kafi"],
+        ["Il n'y a pas d'eau.","ما كاينش ماء","ma kayensh ma'"],
+      ]},
+      tip:"كاين s'accorde avec ce qui suit : كاين واحد الراجل (il y a un homme) / كاينة واحد المرأة (il y a une femme).",
+      examples:[
+        {fr:"Il y a un problème.",d:"كاين مشكل",r:"kayen mushkil"},
+        {fr:"Il n'y a pas d'eau.",d:"ما كاينش ماء",r:"ma kayensh ma'"},
+        {fr:"Il y a des gens ici.",d:"كاينين ناس هنا",r:"kayenin nas hna"},
+      ],
+    },
+  },
+  { id:"prep-place",title:"Prépositions de lieu",icon:"🗺️",cat:"Prépositions",catColor:C.lavender,
+    french:{
+      rule:"Les prépositions de lieu indiquent OÙ se trouve quelque chose. Elles précèdent toujours un nom ou groupe nominal.",
+      table:{headers:["Préposition","Sens","Exemple"],rows:[
+        ["dans / en","à l'intérieur","dans la boîte, en France"],
+        ["sur","au-dessus (contact)","sur la table"],
+        ["sous","en dessous","sous le lit"],
+        ["devant","face avant","devant la maison"],
+        ["derrière","face arrière","derrière la porte"],
+        ["entre","au milieu de deux","entre la chaise et le mur"],
+        ["à côté de","proximité latérale","à côté du café"],
+        ["en face de","face à face","en face de l'école"],
+        ["loin de","grande distance","loin de la ville"],
+        ["près de","courte distance","près de chez moi"],
+      ]},
+      tip:"Avec les pays : 'en' pour féminin (en France), 'au' pour masculin (au Maroc), 'aux' pour pluriel (aux États-Unis).",
+    },
+    darija:{
+      rule:"Les prépositions de lieu en Darija sont souvent simples et directes. فـ (fi) est la plus polyvalente.",
+      table:{headers:["Français","Darija","Prononciation"],rows:[
+        ["dans / en","في (فـ)","fi"],
+        ["sur","فوق","fouq"],
+        ["sous","تحت","taht"],
+        ["devant","قدام","qdam"],
+        ["derrière","ورا","wra"],
+        ["entre","بين","bin"],
+        ["à côté de","حدا / جنب","hda / janb"],
+        ["en face de","قبالة","qbalet"],
+        ["loin de","بعيد على","b'id 'la"],
+        ["près de","قريب على","qrib 'la"],
+      ]},
+      tip:"قدام (devant) et ورا (derrière) sont très fréquents dans les indications routières en Algérie.",
+      examples:[
+        {fr:"Le livre est sur la table.",d:"الكتاب فوق الطابلة",r:"el-ktab fouq et-tabla"},
+        {fr:"La pharmacie est en face.",d:"الصيدلية قبالة",r:"es-saydaliya qbalet"},
+        {fr:"Il est derrière la porte.",d:"هو ورا الباب",r:"houwa wra el-bab"},
+      ],
+    },
+  },
+  { id:"countable-uncountable",title:"Dénombrable / Indénombrable",icon:"⚖️",cat:"Déterminants",catColor:C.rose,
+    french:{
+      rule:"Dénombrables = on peut compter (un livre, deux livres). Indénombrables = on ne peut pas compter directement (de l'eau, du pain). L'article change.",
+      table:{headers:["Type","Article","Exemples"],rows:[
+        ["Dénombrable sing.","un / une","un chat, une maison"],
+        ["Dénombrable plur.","des","des chats, des maisons"],
+        ["Indénombrable","du / de la / de l'","du pain, de l'eau, de la farine"],
+        ["Nég. dén.","pas de / d'","pas de chat, pas d'ami"],
+        ["Nég. indén.","pas de / d'","pas de pain, pas d'eau"],
+        ["Quantité indén.","un peu de, beaucoup de","un peu d'eau, beaucoup de pain"],
+      ]},
+      tip:"Au négatif, tous les articles (un/une/des/du/de la) deviennent 'pas de' ou 'pas d'' devant voyelle.",
+    },
+    darija:{
+      rule:"En Darija, la distinction est moins marquée. Pas d'article indéfini obligatoire. Pour les indénombrables, on utilise des quantificateurs.",
+      table:{headers:["Concept","Darija","Exemple"],rows:[
+        ["Défini (le/la)","الـ","الكتاب (le livre)"],
+        ["Indéfini (un/une)","(absent)","كتاب (un livre)"],
+        ["Un peu de","شوية","شوية ماء (un peu d'eau)"],
+        ["Beaucoup de","بزاف","بزاف خبز (beaucoup de pain)"],
+        ["Pas de","ما كاينش","ما كاينش ماء (pas d'eau)"],
+        ["Assez de","بالقاص","بالقاص أكل (assez de nourriture)"],
+      ]},
+      tip:"En Darija, un nom sans article = soit indéfini ('un livre'), soit générique ('les livres en général'). Le contexte décide.",
+      examples:[
+        {fr:"Je veux de l'eau.",d:"نحب شوية ماء",r:"nheb chwiya ma'"},
+        {fr:"Il n'y a pas de pain.",d:"ما كاينش خبز",r:"ma kayensh khobz"},
+        {fr:"Beaucoup de gens.",d:"بزاف د الناس",r:"bzaf d en-nas"},
+      ],
+    },
+  },
+  { id:"many-much",title:"Beaucoup / Peu (many/much)",icon:"📊",cat:"Déterminants",catColor:C.rose,
+    french:{
+      rule:"'Beaucoup de' s'utilise avec les dénombrables ET les indénombrables. 'Peu de' fonctionne de la même façon.",
+      table:{headers:["Quantificateur","Avec...","Exemple"],rows:[
+        ["beaucoup de","dén. + indén.","beaucoup de livres / d'eau"],
+        ["peu de","dén. + indén.","peu de temps / d'amis"],
+        ["un peu de","surtout indén.","un peu d'eau, un peu de patience"],
+        ["trop de","dén. + indén.","trop de travail / de gens"],
+        ["assez de","dén. + indén.","assez de temps / d'argent"],
+        ["plusieurs","seulement dén.","plusieurs livres, plusieurs fois"],
+        ["quelques","seulement dén.","quelques amis, quelques minutes"],
+      ]},
+      tip:"Jamais d'article après ces expressions : 'beaucoup DU pain' ✗ → 'beaucoup DE pain' ✓. Toujours 'de' nu.",
+    },
+    darija:{
+      rule:"En Darija, بزاف (bzaf) couvre à la fois 'many' et 'much'. شوية couvre 'a little/a few'. Très simple !",
+      table:{headers:["Français","Darija","Prononciation"],rows:[
+        ["beaucoup de","بزاف / بزاف د","bzaf / bzaf d"],
+        ["peu de / un peu de","شوية","chwiya"],
+        ["trop de","بزاف على قد","bzaf 'la qad"],
+        ["assez de","بالقاص","bel-qas"],
+        ["plusieurs","بزاف / عدة","bzaf / 'edda"],
+        ["quelques","شي / شوية","shi / chwiya"],
+        ["combien de ?","شحال؟ / قداش؟","shhal? / qdash?"],
+      ]},
+      tip:"بزاف est universel : بزاف ناس (beaucoup de gens), بزاف ماء (beaucoup d'eau). Un seul mot pour tout !",
+      examples:[
+        {fr:"J'ai beaucoup de travail.",d:"عندي بزاف خدمة",r:"'endi bzaf khedma"},
+        {fr:"Je veux un peu d'eau.",d:"نحب شوية ماء",r:"nheb chwiya ma'"},
+        {fr:"Il y a trop de bruit.",d:"كاين بزاف ضجيج",r:"kayen bzaf djadj"},
+      ],
+    },
+  },
+  { id:"question-words",title:"Mots interrogatifs",icon:"❓",cat:"Questions",catColor:C.teal,
+    french:{
+      rule:"Les mots interrogatifs se placent au début de la question. Avec 'est-ce que' : pas d'inversion. Sans : inversion sujet-verbe.",
+      table:{headers:["Mot","Sens","Exemple"],rows:[
+        ["Qui","personne","Qui est là ? Qui a appelé ?"],
+        ["Que / Quoi","chose (objet)","Que veux-tu ? Tu veux quoi ?"],
+        ["Où","lieu","Où vas-tu ? Tu vas où ?"],
+        ["Quand","temps","Quand arrives-tu ?"],
+        ["Comment","manière","Comment t'appelles-tu ?"],
+        ["Pourquoi","raison","Pourquoi tu pars ?"],
+        ["Combien","quantité","Combien ça coûte ?"],
+        ["Quel(le)","choix/identification","Quel livre ? Quelle heure est-il ?"],
+      ]},
+      tip:"Informal : 'Tu vas où ?' / 'Tu fais quoi ?' — le mot interrogatif à la FIN. Très courant à l'oral français.",
+    },
+    darija:{
+      rule:"واش (wash) est le mot universel de la question en Darija. Les autres mots interrogatifs précèdent la phrase normalement.",
+      table:{headers:["Français","Darija","Prononciation"],rows:[
+        ["Qui ?","من / اشكون؟","men / ashkoun?"],
+        ["Quoi ? / Qu'est-ce que ?","واش / شنو؟","wash / shnou?"],
+        ["Où ?","وين؟","win?"],
+        ["Quand ?","فوقاش؟","fouqash?"],
+        ["Comment ?","كيفاش؟","kifash?"],
+        ["Pourquoi ?","علاش؟","3lash?"],
+        ["Combien ?","شحال؟ / قداش؟","shhal? / qdash?"],
+        ["Quel / Quelle ?","أي؟ / اشحال؟","ay? / ashal?"],
+      ]},
+      tip:"واش placé devant n'importe quelle phrase la transforme en question : واش أنت هنا؟ (Tu es là ?)",
+      examples:[
+        {fr:"Où vas-tu ?",d:"وين رايح؟",r:"win rayeh?"},
+        {fr:"Pourquoi tu pars ?",d:"علاش رايح؟",r:"'lash rayeh?"},
+        {fr:"Combien ça coûte ?",d:"بشحال هاد؟",r:"b-shhal had?"},
+      ],
+    },
+  },
+  { id:"etre-passe",title:"Être au passé simple",icon:"⏮️",cat:"Les temps",catColor:C.gold,
+    french:{
+      rule:"Le passé de 'être' est irrégulier : j'étais, tu étais... (imparfait) ou je fus, tu fus... (passé simple littéraire, rare à l'oral).",
+      table:{headers:["Pronom","Imparfait (oral)","Passé composé"],rows:[
+        ["Je","j'étais","j'ai été"],
+        ["Tu","tu étais","tu as été"],
+        ["Il/Elle","il/elle était","il/elle a été"],
+        ["Nous","nous étions","nous avons été"],
+        ["Vous","vous étiez","vous avez été"],
+        ["Ils/Elles","ils/elles étaient","ils/elles ont été"],
+      ]},
+      tip:"Imparfait = état ou habitude passée. Passé composé = action ponctuelle passée. 'J'étais fatigué hier' (état). 'J'ai été à Paris' (action).",
+    },
+    darija:{
+      rule:"Le passé de 'être' en Darija : كان (kan) = il était, كانت (kanet) = elle était. Conjugaison complète avec suffixes.",
+      table:{headers:["Pronom","Darija","Prononciation"],rows:[
+        ["أنا (je)","كنت","kont"],
+        ["نتا (tu m)","كنت","kont"],
+        ["نتي (tu f)","كنتي","konti"],
+        ["هو (il)","كان","kan"],
+        ["هي (elle)","كانت","kanet"],
+        ["حنا (nous)","كنا","konna"],
+        ["نتوما (vous)","كنتو","kontou"],
+        ["هما (ils/elles)","كانو","kanou"],
+      ]},
+      tip:"كان s'utilise aussi comme auxiliaire du passé composé : كان يهدر (il parlait / il était en train de parler).",
+      examples:[
+        {fr:"J'étais fatigué hier.",d:"كنت عيان البارح",r:"kont 'ayan el-barah"},
+        {fr:"Elle était ici.",d:"كانت هنا",r:"kanet hna"},
+        {fr:"Nous étions contents.",d:"كنا فرحانين",r:"konna ferhanin"},
+      ],
+    },
+  },
+  { id:"past-regular",title:"Passé simple (verbes réguliers)",icon:"📖",cat:"Les temps",catColor:C.gold,
+    french:{
+      rule:"Passé composé avec avoir ou être + participe passé. Verbes en -er → -é. Verbes en -ir → -i. Verbes en -re → -u.",
+      table:{headers:["Groupe","Infinitif → Participe","Exemple complet"],rows:[
+        ["-er (1er gr.)","parler → parlé","j'ai parlé, tu as parlé"],
+        ["-ir (2ème gr.)","finir → fini","j'ai fini, il a fini"],
+        ["-re (3ème gr.)","vendre → vendu","j'ai vendu, nous avons vendu"],
+        ["Avec être","aller → allé(e)","je suis allé(e)"],
+        ["Avec être","venir → venu(e)","il est venu / elle est venue"],
+        ["Accord (être)","elle est partie","+e au féminin"],
+      ]},
+      tip:"Verbes avec 'être' = les verbes de mouvement et de changement d'état (naître, mourir, partir, arriver...) + tous les pronominaux.",
+    },
+    darija:{
+      rule:"Le passé en Darija = suffixes ajoutés au radical. Pas de distinction avoir/être. Très régulier pour les verbes de base.",
+      table:{headers:["Pronom","Parler (هدر)","Comprendre (فهم)"],rows:[
+        ["أنا (je)","هدرت","فهمت"],
+        ["نتا (tu m)","هدرت","فهمت"],
+        ["نتي (tu f)","هدرتي","فهمتي"],
+        ["هو (il)","هدر","فهم"],
+        ["هي (elle)","هدرت","فهمت"],
+        ["حنا (nous)","هدرنا","فهمنا"],
+        ["هما (ils/elles)","هدرو","فهمو"],
+      ]},
+      tip:"La forme 'il' au passé = le radical seul, sans suffixe. C'est la forme la plus courte et la plus simple.",
+      examples:[
+        {fr:"J'ai parlé avec lui.",d:"هدرت معاه",r:"hdert m'ah"},
+        {fr:"Nous avons compris.",d:"فهمنا",r:"fhemna"},
+        {fr:"Elle a écouté.",d:"سمعت",r:"sma'et"},
+      ],
+    },
+  },
+  { id:"past-irregular",title:"Passé simple (verbes irréguliers)",icon:"⚡",cat:"Les temps",catColor:C.gold,
+    french:{
+      rule:"Les verbes irréguliers ont des participes passés imprévisibles — il faut les mémoriser. Les plus courants :",
+      table:{headers:["Infinitif","Participe passé","Exemple"],rows:[
+        ["être","été","j'ai été"],
+        ["avoir","eu","tu as eu"],
+        ["faire","fait","il a fait"],
+        ["prendre","pris","nous avons pris"],
+        ["voir","vu","j'ai vu"],
+        ["venir","venu","elle est venue"],
+        ["dire","dit","vous avez dit"],
+        ["pouvoir","pu","ils ont pu"],
+        ["vouloir","voulu","j'ai voulu"],
+        ["savoir","su","tu as su"],
+      ]},
+      tip:"Mémorise-les par groupes sonores : pris/mis/ris, vu/lu/bu/su/pu, fait/dit/écrit.",
+    },
+    darija:{
+      rule:"En Darija, certains verbes ont un passé irrégulier (pluriel brisé du verbe). Les plus importants à connaître :",
+      table:{headers:["Présent","Passé (il)","Passé (je)"],rows:[
+        ["يشوف (voir)","شاف","شفت"],
+        ["يجي (venir)","جا","جيت"],
+        ["يمشي (aller)","مشى","مشيت"],
+        ["يأكل (manger)","كل","كليت"],
+        ["يشرب (boire)","شرب","شربت"],
+        ["يقرا (lire/étudier)","قرا","قريت"],
+        ["يعطي (donner)","عطا","عطيت"],
+        ["يجيب (apporter)","جاب","جبت"],
+      ]},
+      tip:"Beaucoup de verbes en -ي (y) au présent font leur passé de façon irrégulière. C'est la principale source d'irrégularités.",
+      examples:[
+        {fr:"Il est venu hier.",d:"جا البارح",r:"ja el-barah"},
+        {fr:"J'ai vu le film.",d:"شفت الفيلم",r:"sheft el-film"},
+        {fr:"Elle est partie.",d:"مشات",r:"mshat"},
+      ],
+    },
+  },
+  { id:"can-cant",title:"Pouvoir — Can / Can't",icon:"💪",cat:"Verbes modaux",catColor:C.teal,
+    french:{
+      rule:"Le verbe 'pouvoir' exprime la capacité ou la permission. Il est suivi d'un infinitif. Conjugaison très irrégulière.",
+      table:{headers:["Pronom","Pouvoir (+)","Ne pas pouvoir (-)"],rows:[
+        ["Je","je peux","je ne peux pas"],
+        ["Tu","tu peux","tu ne peux pas"],
+        ["Il/Elle","il/elle peut","il/elle ne peut pas"],
+        ["Nous","nous pouvons","nous ne pouvons pas"],
+        ["Vous","vous pouvez","vous ne pouvez pas"],
+        ["Ils/Elles","ils/elles peuvent","ils/elles ne peuvent pas"],
+      ]},
+      tip:"Je peux / Tu peux / Il PEUT (avec t). Erreur fréquente : 'je peut' ✗ → 'je peux' ✓. Question formelle : 'Puis-je ?'",
+    },
+    darija:{
+      rule:"En Darija : قدر (qder) = pouvoir. Se conjugue comme un verbe normal au présent. Négation : ما...ش.",
+      table:{headers:["Pronom","Darija (+)","Darija (-)"],rows:[
+        ["أنا (je)","نقدر","ما نقدرش"],
+        ["نتا (tu)","تقدر","ما تقدرش"],
+        ["هو (il)","يقدر","ما يقدرش"],
+        ["هي (elle)","تقدر","ما تقدرش"],
+        ["حنا (nous)","نقدرو","ما نقدروش"],
+        ["هما (ils)","يقدرو","ما يقدروش"],
+      ]},
+      tip:"نقدر نهدر = je peux parler. نقدر + le verbe au présent. Très simple : juste deux verbes au présent l'un après l'autre.",
+      examples:[
+        {fr:"Je peux venir demain.",d:"نقدر نجي غدوة",r:"nqder nji ghedwa"},
+        {fr:"Il ne peut pas parler.",d:"ما يقدرش يهدر",r:"ma yqdresh yhder"},
+        {fr:"Tu peux m'aider ?",d:"تقدر تعاونني؟",r:"tqder t'awenni?"},
+      ],
+    },
+  },
+  { id:"demonstrative",title:"Pronoms démonstratifs",icon:"👉",cat:"Adjectifs & Pronoms",catColor:C.rose,
+    french:{
+      rule:"Les démonstratifs désignent quelque chose en le montrant (ce/cet/cette/ces) ou en y référant (celui-ci/celui-là...).",
+      table:{headers:["Type","Masc. sing.","Fém. sing.","Pluriel"],rows:[
+        ["Adjectif (devant nom)","ce / cet*","cette","ces"],
+        ["Pronom seul","celui","celle","ceux / celles"],
+        ["+ ci (ici/proche)","celui-ci","celle-ci","ceux-ci"],
+        ["+ là (là-bas/loin)","celui-là","celle-là","ceux-là"],
+        ["Neutre (chose abs.)","ce / c'est","—","ce sont"],
+        ["Neutre (oral)","ça / cela","—","—"],
+      ]},
+      tip:"Cet devant voyelle ou h muet : cet homme, cet ami. Ça = cela à l'oral. C'est / Ce sont pour identifier.",
+    },
+    darija:{
+      rule:"هاد (had) = ce/cet/cette (proche). هاذاك (hadak) = celui-là (loin). S'accorde en genre et pluriel.",
+      table:{headers:["Français","Darija","Prononciation"],rows:[
+        ["ce / cet (m, proche)","هاد","had"],
+        ["cette (f, proche)","هاذي","hadhi"],
+        ["ces (pl, proche)","هادو","hadou"],
+        ["celui-là (m, loin)","هاداك","hadak"],
+        ["celle-là (f, loin)","هاديك","haddik"],
+        ["ceux-là (pl, loin)","هادوك","hadouk"],
+        ["C'est... / Ça c'est...","هاذا هو... / هاذي هي...","hadha houwa / hadhi hiya"],
+      ]},
+      tip:"هاد + nom = ce nom-ci (proche). هاداك + nom = ce nom-là (loin). Très fréquent dans la conversation quotidienne.",
+      examples:[
+        {fr:"Ce livre est intéressant.",d:"هاد الكتاب مزيان",r:"had el-ktab mzyan"},
+        {fr:"Je veux celle-là.",d:"نحب هاديك",r:"nheb haddik"},
+        {fr:"C'est mon ami.",d:"هاذا صاحبي",r:"hadha sahbi"},
+      ],
+    },
+  },
+];
+
+const CATS = ["Tous","Verbes essentiels","Les temps","Prépositions","Adjectifs & Pronoms","Structure de base","Déterminants","Verbes modaux","Questions","Expressions","Nombres"];
+
+/* ---------------- Persistent progress (localStorage) ---------------- */
+const STORAGE_KEY = "grammaireA1_done_v1";
+function loadDone(){
+  try{ const raw = localStorage.getItem(STORAGE_KEY); return new Set(raw ? JSON.parse(raw) : []); }
+  catch(e){ return new Set(); }
+}
+function saveDone(set){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify([...set])); }catch(e){}
+}
+
+/* ---------------- State ---------------- */
+const state = {
+  done: loadDone(),
+  selected: null,
+  cat: "Tous",
+  search: "",
+  tab: "compare",
+};
+
+/* ---------------- Helpers ---------------- */
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+const root = document.getElementById("root");
+
+function badge(color, text){
+  return `<span class="sans" style="background:${color}22;color:${color};border:1px solid ${color}44;border-radius:20px;padding:2px 10px;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;display:inline-block;">${esc(text)}</span>`;
+}
+function tipBox(text, color){
+  return `<div style="background:${color}15;border-left:3px solid ${color};border-radius:0 10px 10px 0;padding:10px 14px;margin-top:10px;">
+    <div class="sans" style="font-size:12px;color:${C.text};line-height:1.7;">${esc(text)}</div></div>`;
+}
+function gTable(data, accent){
+  const cols = data.headers.length;
+  let html = `<div style="border-radius:10px;overflow:hidden;border:1px solid ${accent}22;margin-bottom:12px;">`;
+  html += `<div style="display:grid;grid-template-columns:repeat(${cols},1fr);background:${accent}22;padding:8px 10px;">`;
+  data.headers.forEach(h => { html += `<div class="sans" style="font-size:10px;font-weight:700;color:${accent};letter-spacing:1px;">${esc(h)}</div>`; });
+  html += `</div>`;
+  data.rows.forEach((row,i) => {
+    const bgRow = i%2===0 ? "rgba(255,255,255,0.02)" : "transparent";
+    html += `<div style="display:grid;grid-template-columns:repeat(${cols},1fr);background:${bgRow};padding:8px 10px;border-top:1px solid rgba(255,255,255,0.04);">`;
+    row.forEach((cell,j) => {
+      const col = j===0 ? "#aab0c0" : C.text;
+      const fam = j===0 ? "-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" : "inherit";
+      html += `<div style="font-size:12px;color:${col};font-family:${fam};line-height:1.5;">${esc(cell)}</div>`;
+    });
+    html += `</div>`;
+  });
+  html += `</div>`;
+  return html;
+}
+function sideCard(label, color, inner){
+  return `<div style="background:${color}0d;border:1px solid ${color}33;border-radius:14px;padding:16px;">
+    <div class="sans" style="font-size:10px;font-weight:800;letter-spacing:2px;margin-bottom:12px;color:${color};text-transform:uppercase;display:flex;align-items:center;gap:6px;">
+      <div style="width:6px;height:6px;border-radius:50%;background:${color};"></div>${esc(label)}</div>
+    ${inner}</div>`;
+}
+function exRow(ex){
+  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;background:rgba(255,255,255,0.03);border-radius:10px;padding:10px 12px;border:1px solid rgba(255,255,255,0.06);">
+    <div>
+      <div class="sans" style="font-size:10px;color:${C.french};letter-spacing:1px;margin-bottom:3px;">FR</div>
+      <div style="font-size:13px;color:${C.text};">${esc(ex.fr)}</div>
+    </div>
+    <div>
+      <div class="sans" style="font-size:10px;color:${C.darija};letter-spacing:1px;margin-bottom:3px;" dir="rtl">دارجة</div>
+      <div style="font-size:16px;color:${C.text};" dir="rtl">${esc(ex.d)}</div>
+      <div style="font-size:10px;color:${C.muted};font-style:italic;">${esc(ex.r)}</div>
+    </div>
+  </div>`;
+}
+
+/* ---------------- List view ---------------- */
+function renderList(){
+  const filtered = TOPICS.filter(t =>
+    (state.cat==="Tous" || t.cat===state.cat) &&
+    (state.search==="" || t.title.toLowerCase().includes(state.search.toLowerCase()))
+  );
+  const pct = Math.round((state.done.size/TOPICS.length)*100);
+
+  let html = `<div style="min-height:100vh;background:${C.bg};color:${C.text};font-family:'Georgia',serif;">`;
+
+  // Header
+  html += `<div style="background:linear-gradient(135deg,#0a1520 0%,#111827 60%,#0e1117 100%);border-bottom:1px solid ${C.cardBorder};padding:32px 20px 24px;position:relative;overflow:hidden;padding-top:calc(32px + env(safe-area-inset-top));">
+    <div style="position:absolute;top:-60px;right:-40px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,${C.gold}22 0%,transparent 70%);"></div>
+    <div style="position:relative;z-index:1;">
+      <div class="sans" style="font-size:10px;letter-spacing:4px;color:${C.muted};margin-bottom:6px;">A1 BEGINNER · دارجة جزايرية</div>
+      <h1 style="margin:0 0 4px;font-size:26px;font-weight:900;color:${C.text};letter-spacing:-0.5px;">Grammaire A1</h1>
+      <div class="sans" style="font-size:14px;color:${C.muted};margin-bottom:20px;">Français &amp; Darija Algérien — côte à côte</div>
+      <div style="background:${C.cardBorder};border-radius:10px;height:6px;overflow:hidden;margin-bottom:8px;">
+        <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,${C.teal},${C.gold});border-radius:10px;transition:width .5s ease;"></div>
+      </div>
+      <div class="sans" style="display:flex;justify-content:space-between;font-size:11px;color:${C.muted};">
+        <span>${state.done.size} / ${TOPICS.length} sujets maîtrisés</span>
+        <span style="color:${pct>0?C.gold:C.muted};font-weight:700;">${pct}%</span>
+      </div>
+    </div>
+  </div>`;
+
+  // Search
+  html += `<div style="padding:16px 16px 0;">
+    <input id="searchInput" value="${esc(state.search)}" placeholder="Chercher un sujet..." class="sans"
+      style="width:100%;box-sizing:border-box;background:${C.card};border:1px solid ${C.cardBorder};border-radius:12px;padding:12px 16px;color:${C.text};font-size:14px;outline:none;">
+  </div>`;
+
+  // Categories
+  html += `<div style="display:flex;overflow-x:auto;padding:12px 16px;gap:8px;">`;
+  CATS.filter(c => c==="Tous" || TOPICS.some(t => t.cat===c)).forEach(c => {
+    const active = state.cat===c;
+    html += `<button data-cat="${esc(c)}" class="sans catBtn" style="flex-shrink:0;background:${active?C.gold:C.card};border:1px solid ${active?C.gold:C.cardBorder};border-radius:20px;padding:6px 14px;color:${active?"#000":C.muted};font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.5px;">${esc(c)}</button>`;
+  });
+  html += `</div>`;
+
+  // List
+  html += `<div style="padding:0 16px 40px;">
+    <div class="sans" style="font-size:11px;color:${C.muted};letter-spacing:2px;margin-bottom:14px;">${filtered.length} SUJET${filtered.length>1?"S":""}</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">`;
+  filtered.forEach(topic => {
+    const done = state.done.has(topic.id);
+    html += `<button data-topic="${esc(topic.id)}" class="topicBtn" style="background:${done?topic.catColor+"12":C.card};border:1px solid ${done?topic.catColor+"44":C.cardBorder};border-radius:16px;padding:16px;cursor:pointer;display:flex;align-items:center;gap:14px;text-align:left;width:100%;box-shadow:${done?`0 0 20px ${topic.catColor}18`:"none"};">
+        <div style="width:48px;height:48px;border-radius:14px;flex-shrink:0;background:${done?topic.catColor+"33":topic.catColor+"18"};display:flex;align-items:center;justify-content:center;font-size:22px;">${topic.icon}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+            <span style="font-size:14px;font-weight:700;color:${C.text};">${esc(topic.title)}</span>
+            ${done?`<span class="sans" style="font-size:10px;color:${topic.catColor};font-weight:700;">✓ VU</span>`:""}
+          </div>
+          ${badge(topic.catColor, topic.cat)}
+        </div>
+        <div style="color:${C.muted};font-size:16px;flex-shrink:0;">›</div>
+      </button>`;
+  });
+  html += `</div>`;
+  if(filtered.length===0){
+    html += `<div class="sans" style="text-align:center;padding:40px;color:${C.muted};">Aucun sujet trouvé pour "${esc(state.search)}"</div>`;
+  }
+  html += `</div></div>`;
+
+  root.innerHTML = html;
+
+  const search = document.getElementById("searchInput");
+  search.addEventListener("input", e => {
+    state.search = e.target.value;
+    renderList();
+    const s = document.getElementById("searchInput");
+    s.focus(); const v = s.value; s.value=""; s.value=v;
+  });
+  document.querySelectorAll(".catBtn").forEach(b => {
+    b.addEventListener("click", () => { state.cat = b.getAttribute("data-cat"); renderList(); });
+  });
+  document.querySelectorAll(".topicBtn").forEach(b => {
+    b.addEventListener("click", () => { state.selected = b.getAttribute("data-topic"); state.tab="compare"; window.scrollTo(0,0); renderDetail(); });
+  });
+}
+
+/* ---------------- Detail view ---------------- */
+function renderDetail(){
+  const topic = TOPICS.find(t => t.id===state.selected);
+  const done = state.done.has(topic.id);
+  const tabs = [["compare","Comparaison"],["french","Français"],["darija","Darija"],["examples","Exemples"]];
+
+  let html = `<div style="min-height:100vh;background:${C.bg};color:${C.text};">`;
+
+  // Header
+  html += `<div style="background:linear-gradient(135deg,${topic.catColor}22,${C.card});border-bottom:1px solid ${topic.catColor}33;padding:20px 16px 16px;position:sticky;top:0;z-index:10;padding-top:calc(20px + env(safe-area-inset-top));">
+    <button id="backBtn" class="sans" style="background:none;border:none;color:${C.muted};cursor:pointer;font-size:13px;margin-bottom:10px;padding:0;">← Retour</button>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+          <span style="font-size:26px;">${topic.icon}</span>
+          <h2 style="margin:0;font-size:18px;font-weight:800;color:${C.text};">${esc(topic.title)}</h2>
+        </div>
+        ${badge(topic.catColor, topic.cat)}
+      </div>
+      <button id="toggleBtn" class="sans" style="background:${done?topic.catColor:"transparent"};border:2px solid ${done?topic.catColor:C.cardBorder};border-radius:10px;padding:8px 14px;cursor:pointer;color:${done?"#000":C.muted};font-size:12px;font-weight:700;flex-shrink:0;margin-left:10px;">${done?"✓ Maîtrisé":"Marquer vu"}</button>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:14px;">`;
+  tabs.forEach(([id,label]) => {
+    const active = state.tab===id;
+    html += `<button data-tab="${id}" class="sans tabBtn" style="background:${active?topic.catColor:"rgba(255,255,255,0.05)"};border:none;border-radius:20px;padding:6px 14px;color:${active?"#000":C.muted};font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.5px;">${label}</button>`;
+  });
+  html += `</div></div>`;
+
+  // Body
+  html += `<div style="padding:20px 16px;max-width:680px;margin:0 auto;">`;
+
+  if(state.tab==="compare"){
+    let frInner = `<p class="sans" style="margin:0 0 12px;font-size:13px;color:#c0cce0;line-height:1.8;">${esc(topic.french.rule)}</p>`;
+    if(topic.french.tip) frInner += tipBox("💡 "+topic.french.tip, C.french);
+    let drInner = `<p class="sans" style="margin:0 0 12px;font-size:13px;color:#ddd0a0;line-height:1.8;" dir="rtl">${esc(topic.darija.rule)}</p>`;
+    if(topic.darija.tip) drInner += tipBox("🔑 "+topic.darija.tip, C.darija);
+
+    html += `<div style="display:flex;flex-direction:column;gap:16px;">
+      ${sideCard("Français 🇫🇷", C.french, frInner)}
+      ${sideCard("Darija دارجة 🇩🇿", C.darija, drInner)}
+    </div>`;
+
+    if(topic.french.table && topic.darija.table){
+      html += `<div style="margin-top:20px;">
+        <div class="sans" style="font-size:11px;letter-spacing:2px;color:${C.muted};margin-bottom:12px;">TABLEAUX CÔTE À CÔTE</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div><div class="sans" style="font-size:10px;color:${C.french};font-weight:700;letter-spacing:1px;margin-bottom:6px;">🇫🇷 FRANÇAIS</div>${gTable(topic.french.table, C.french)}</div>
+          <div><div class="sans" style="font-size:10px;color:${C.darija};font-weight:700;letter-spacing:1px;margin-bottom:6px;">🇩🇿 DARIJA</div>${gTable(topic.darija.table, C.darija)}</div>
+        </div>
+      </div>`;
+    }
+  }
+  else if(state.tab==="french"){
+    let inner = `<p class="sans" style="margin:0 0 16px;font-size:14px;color:#c0cce0;line-height:1.9;">${esc(topic.french.rule)}</p>`;
+    if(topic.french.table) inner += gTable(topic.french.table, C.french);
+    if(topic.french.tip) inner += tipBox("💡 "+topic.french.tip, C.french);
+    html += sideCard("Grammaire française 🇫🇷", C.french, inner);
+  }
+  else if(state.tab==="darija"){
+    let inner = `<p class="sans" style="margin:0 0 16px;font-size:14px;color:#ddd0a0;line-height:1.9;" dir="rtl">${esc(topic.darija.rule)}</p>`;
+    if(topic.darija.table) inner += gTable(topic.darija.table, C.darija);
+    if(topic.darija.tip) inner += tipBox("🔑 "+topic.darija.tip, C.darija);
+    html += sideCard("Équivalent en Darija 🇩🇿", C.darija, inner);
+  }
+  else if(state.tab==="examples" && topic.darija.examples){
+    html += `<div class="sans" style="font-size:11px;letter-spacing:2px;color:${C.muted};margin-bottom:16px;">EXEMPLES FRANÇAIS ↔ DARIJA</div>`;
+    topic.darija.examples.forEach(ex => { html += exRow(ex); });
+  }
+
+  html += `</div></div>`;
+  root.innerHTML = html;
+
+  document.getElementById("backBtn").addEventListener("click", () => { state.selected=null; window.scrollTo(0,0); renderList(); });
+  document.getElementById("toggleBtn").addEventListener("click", () => {
+    if(state.done.has(topic.id)) state.done.delete(topic.id); else state.done.add(topic.id);
+    saveDone(state.done);
+    renderDetail();
+  });
+  document.querySelectorAll(".tabBtn").forEach(b => {
+    b.addEventListener("click", () => { state.tab = b.getAttribute("data-tab"); renderDetail(); });
+  });
+}
+
+/* ---------------- Init ---------------- */
+renderList();
+</script>
+</body>
+</html>
